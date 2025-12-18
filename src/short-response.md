@@ -15,12 +15,12 @@ For example, a `Notification` and an `EmailNotification` have an inheritance rel
 
 ### Response 1
 
-1. Your response...
-2. Your response...
-3. Your response...
-4. Your response...
-5. Your response...
-6. Your response...
+1. **Composition** — a house _has_ rooms; rooms are parts of a house.
+2. **Inheritance** — a bicycle _is a_ vehicle; it’s a specific type of vehicle.
+3. **Composition** — a school _has_ teachers; teachers are not a type of school.
+4. **Inheritance** — a penguin _is a_ bird; it’s a specialized kind of bird.
+5. **Composition** — an order _has_ order items; items make up the order.
+6. **Inheritance** — a checking account _is a_ bank account; it’s a specialized version.
 
 ---
 
@@ -34,9 +34,10 @@ b) In the `Library` class from Problem 2, the `books` and `checkedOut` arrays ar
 
 ### Response 2
 
-a) Your response...
+a) Making a property private prevents it from being accessed or modified directly from outside the class. This protects the internal state of the object, enforces rules through methods, and helps prevent bugs caused by invalid or unexpected changes.
 
-b) Your response...
+b) The `name` property is safe to be public because reading or changing it does not break how the library works. However, `books` and `checkedOut` represent the library’s core internal state, so they should be private.
+If they were public, outside code could remove books, add duplicates, move books incorrectly between arrays, or erase checkout history entirely. This would break the integrity of the library’s data and bypass any rules the class is supposed to enforce.
 
 ---
 
@@ -54,38 +55,80 @@ class BankAccount {
 
   deposit(amount) {
     this.balance += amount;
-    this.transactions.push({ type: 'deposit', amount });
+    this.transactions.push({ type: "deposit", amount });
   }
 
   withdraw(amount) {
     this.balance -= amount;
-    this.transactions.push({ type: 'withdrawal', amount });
+    this.transactions.push({ type: "withdrawal", amount });
   }
 }
 
 // Example usage that demonstrates the problem:
 const account = new BankAccount("Alice", 1000);
-account.balance = 1000000;  // Uh oh! Anyone can modify the balance directly
-account.transactions = [];   // Uh oh! Transaction history can be erased
+account.balance = 1000000; // Uh oh! Anyone can modify the balance directly
+account.transactions = []; // Uh oh! Transaction history can be erased
 ```
 
 a) Identify which properties should be made private and explain why.
 
 b) Rewrite the `BankAccount` class with proper encapsulation. Include:
-   - Private properties where appropriate
-   - Getter methods to access private data
-   - Any necessary modifications to existing methods
+
+- Private properties where appropriate
+- Getter methods to access private data
+- Any necessary modifications to existing methods
 
 c) Explain why the `withdraw` method in the original code has a logic flaw, and fix it in your rewritten class.
 
 ### Response 3
 
-a) Your response...
+a) `balance` and `transactions` should be private. The balance should only change through controlled methods like `deposit` and `withdraw`, and the transaction history should not be directly editable or erasable from outside the class.
 
-b) Your rewritten class...
+b) Your rewritten class:
 
 ```js
-// Write your fixed BankAccount class here
+class BankAccount {
+  #ownerName;
+  #balance;
+  #transactions;
+
+  constructor(ownerName, initialBalance) {
+    this.#ownerName = ownerName;
+    this.#balance = initialBalance;
+    this.#transactions = [];
+  }
+
+  getOwnerName() {
+    return this.#ownerName;
+  }
+
+  getBalance() {
+    return this.#balance;
+  }
+
+  getTransactions() {
+    return [...this.#transactions];
+  }
+
+  deposit(amount) {
+    if (amount <= 0) {
+      throw new Error("Deposit amount must be greater than 0");
+    }
+    this.#balance += amount;
+    this.#transactions.push({ type: "deposit", amount });
+  }
+
+  withdraw(amount) {
+    if (amount <= 0) {
+      throw new Error("Withdrawal amount must be greater than 0");
+    }
+    if (amount > this.#balance) {
+      throw new Error("Insufficient funds");
+    }
+    this.#balance -= amount;
+    this.#transactions.push({ type: "withdrawal", amount });
+  }
+}
 ```
 
-c) Your response...
+c) The original `withdraw` method allows the balance to go negative and does not validate the withdrawal amount. This means someone could withdraw more money than they have or even pass a negative number. The fixed version checks that the amount is positive and that sufficient funds exist before updating the balance.
